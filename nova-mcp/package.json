@@ -1,0 +1,9 @@
+{
+  "name": "nova-mcp",
+  "version": "1.0.0",
+  "description": "NOVA: an AI office for business owners that opens inside Claude as an MCP App",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "build:app": "node scripts/build.js" }
+}

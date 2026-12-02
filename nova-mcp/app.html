@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA · משרד AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Heebo:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a busy late-night AI agency, playful but sharp
+   IDEA: an office floor seen from above, where every AI worker is a labelled mouse cursor
+   PICTURE: the floor plan with desks for Gmail, Calendar, Docs, WhatsApp, Meta, Studio, SEO and cursors moving between them
+   COLOUR and TYPE: near-black #08080b, bone #f1efe9, coral accent #ff6a3d, each worker its own cursor colour; Space Grotesk mark, Heebo text
+   LAYOUT: top bar with tabs, one view at a time, command bar docked at the bottom */
+:root{color-scheme:dark;--bg:#08080b;--p:#111116;--p2:#17171e;--line:#25252f;--ink:#f1efe9;--mute:#9c9aa6;--acc:#ff6a3d;--ok:#3ddc97;--warn:#ffc857;--bad:#ff5d73}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Heebo,system-ui,sans-serif}
+body{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#app{display:flex;flex-direction:column;height:760px;position:relative;overflow:hidden}
+.full #app,.solo #app{height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:#0b0b0f}
+.logo{display:flex;align-items:center;gap:8px;font:700 30px/1 Karantina,sans-serif;letter-spacing:.04em}
+.logo svg{width:28px;height:28px}
+nav{display:flex;gap:4px;background:var(--p);border:1px solid var(--line);border-radius:999px;padding:3px;overflow-x:auto}
+nav button{border:0;background:none;border-radius:999px;padding:6px 14px;color:var(--mute);white-space:nowrap;min-height:36px}
+nav button.on{background:var(--ink);color:#0a0a0d;font-weight:700}
+.st{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.pill{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--mute);white-space:nowrap}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-inline-end:6px}
+.pill.live i{background:var(--ok)}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:none;display:grid;place-items:center}
+.ib:hover{border-color:var(--mute)}
+#note{display:none;padding:8px 14px;background:#1d120d;border-bottom:1px solid #4a2414;font-size:14px}
+.view{display:none;flex:1;overflow:hidden;position:relative}
+.view.on{display:flex}
+/* office */
+#v-office{gap:0}
+.floor{flex:1;position:relative;padding:14px;overflow:hidden;background:
+ radial-gradient(circle at 50% 40%,rgba(255,106,61,.07),transparent 60%),
+ repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px),
+ repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px)}
+.desks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;height:100%}
+.desk{background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .3s,box-shadow .3s}
+.desk.busy{border-color:var(--dc);box-shadow:0 0 0 1px var(--dc),0 10px 40px -10px var(--dc)}
+.desk h4{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
+.desk h4 b{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--dc) 22%,transparent);color:var(--dc);font-size:14px}
+.scr{flex:1;border-radius:10px;background:#0a0a0e;border:1px solid #1e1e27;padding:10px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.scr i{display:block;height:7px;border-radius:4px;background:#22222c;width:var(--w)}
+.desk.busy .scr i{background:linear-gradient(90deg,var(--dc),#22222c);animation:load 1.4s ease-in-out infinite}
+.desk.busy .scr i:nth-child(2){animation-delay:.2s}.desk.busy .scr i:nth-child(3){animation-delay:.4s}
+@keyframes load{50%{opacity:.35}}
+.desk small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer{position:absolute;inset:0;pointer-events:none;z-index:5}
+.cur{position:absolute;left:0;top:0;transition:transform 1.1s cubic-bezier(.45,.05,.2,1);will-change:transform}
+.cur svg{width:20px;height:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.cur .tag{position:absolute;left:14px;top:20px;background:var(--c);color:#0b0b0e;font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px 999px 999px 999px;white-space:nowrap}
+.cur .say{position:absolute;left:14px;top:44px;width:max-content;max-width:220px;background:#0d0d12ee;border:1px solid var(--c);color:var(--ink);font-size:12px;padding:5px 9px;border-radius:10px;opacity:0;transform:translateY(-4px);transition:.25s;white-space:normal;direction:rtl}
+.cur.talk .say{opacity:1;transform:none}
+.cur.click::after{content:"";position:absolute;left:-10px;top:-10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--c);animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(2.2);opacity:0}}
+.side{width:300px;border-inline-start:1px solid var(--line);background:#0b0b0f;display:flex;flex-direction:column}
+.side h3{margin:0;padding:12px 14px 6px;font-size:15px}
+.team{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px;border-bottom:1px solid var(--line)}
+.team span{font-size:12px;border-radius:999px;padding:2px 8px;border:1px solid var(--line);display:flex;align-items:center;gap:5px}
+.team span i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.log{flex:1;overflow-y:auto;padding:6px 10px;display:flex;flex-direction:column;gap:6px}
+.log div{background:var(--p);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;animation:in .3s ease both}
+.log b{color:var(--c)}.log time{float:left;color:var(--mute);font-size:12px}
+.log .done::after{content:" ✓";color:var(--ok);font-weight:700}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.empty{color:var(--mute);font-size:13px;padding:10px}
+/* command bar */
+.cmd{padding:10px 14px;border-top:1px solid var(--line);background:#0b0b0f;display:flex;gap:8px;align-items:center}
+.cmd input{flex:1;background:var(--p);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:16px;outline:none}
+.cmd input:focus{border-color:#3d3d4a}
+.go{border:0;background:var(--acc);color:#140804;font-weight:700;border-radius:999px;padding:10px 18px;min-height:44px;white-space:nowrap}
+.go:disabled{opacity:.4}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;white-space:nowrap}
+.ghost:hover{border-color:var(--mute)}
+/* studio */
+#v-studio{flex-direction:column}
+.sgrid{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 250px;min-height:0}
+.bin{border-inline-end:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#0b0b0f}
+.btabs{display:flex;gap:2px;padding:8px;border-bottom:1px solid var(--line)}
+.btabs button{flex:1;border:0;background:none;border-radius:8px;padding:6px 2px;font-size:13px;color:var(--mute)}
+.btabs button.on{background:var(--p2);color:var(--ink)}
+.bp{display:none;padding:10px;overflow-y:auto;flex:1;flex-direction:column;gap:8px}
+.bp.on{display:flex}
+.bp label.up{border:1.5px dashed #3a3a46;border-radius:12px;padding:14px;text-align:center;color:var(--mute);cursor:pointer}
+.bp label.up:hover{border-color:var(--acc);color:var(--ink)}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.items button{border:1px solid var(--line);background:var(--p);border-radius:10px;padding:0;overflow:hidden;aspect-ratio:9/12;position:relative}
+.items img,.items video{width:100%;height:100%;object-fit:cover;display:block}
+.items span{position:absolute;bottom:0;inset-inline:0;font-size:11px;background:#000a;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp input[type=text],.bp textarea,.bp select,.insp input,.insp textarea{width:100%;background:var(--p);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.bp textarea{min-height:90px;resize:vertical}
+.pre{display:flex;flex-direction:column;gap:6px}
+.pre button{border:1px solid var(--line);background:var(--p);border-radius:10px;padding:10px;text-align:start}
+.pre button:hover{border-color:var(--acc)}
+.tiny{font-size:12px;color:var(--mute)}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;min-height:0;background:#060608}
+.stage canvas{height:100%;max-height:100%;aspect-ratio:9/16;border-radius:12px;background:#000;box-shadow:0 10px 50px #000}
+.cw{flex:1;min-height:0;display:flex;justify-content:center;width:100%}
+.ctrl{display:flex;align-items:center;gap:8px}
+.ctrl .time{font:500 14px 'Space Grotesk',monospace;color:var(--mute);direction:ltr}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#000;font-size:16px}
+.insp{border-inline-start:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;background:#0b0b0f}
+.insp h3{margin:0;font-size:15px}
+.insp label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.insp .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.insp input[type=color]{padding:2px;height:36px}
+.tl{height:190px;border-top:1px solid var(--line);display:flex;flex-direction:column;background:#0b0b0f}
+.tlbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tlbar .ghost{padding:4px 12px;min-height:32px;font-size:13px}
+.tlbar input[type=range]{width:110px}
+.tlwrap{flex:1;overflow:auto;position:relative;direction:ltr}
+.tlin{position:relative;min-width:100%}
+.ruler{height:22px;position:relative;border-bottom:1px solid var(--line);cursor:pointer;font-size:11px;color:var(--mute)}
+.ruler span{position:absolute;top:3px;border-left:1px solid #33333f;padding-left:3px;height:19px}
+.track{height:40px;position:relative;border-bottom:1px solid #1a1a22}
+.track::before{content:attr(data-n);position:absolute;right:6px;top:2px;font-size:11px;color:#55556a;pointer-events:none}
+.clip{position:absolute;top:5px;height:30px;border-radius:7px;font-size:12px;padding:0 8px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;user-select:none;border:1.5px solid transparent;direction:rtl}
+.clip.v{background:#1f4d6b}.clip.t{background:#6b4b1f}.clip.a{background:#1f6b45}
+.clip.sel{border-color:#fff}
+.clip .h{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:ew-resize;background:#ffffff33}
+.ph{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);pointer-events:none;z-index:3}
+.ph::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:var(--acc)}
+.toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:#1b1b22;border:1px solid var(--line);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20;white-space:nowrap}
+.toast.on{opacity:1}
+/* dashboard (Corbel style) */
+#v-dash .pad{background:#f4f2ee;color:#121214}
+#v-dash .pad>p{color:#6b6872}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;color:#8a8790}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid #e4e1db;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font:700 54px/1 Karantina,sans-serif;color:#121214}
+.kpi span{font-size:14px;color:#6b6872}
+.drow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.dcard{background:#fff;border:1px solid #e4e1db;border-radius:18px;padding:16px}
+.dcard h3{margin:0 0 12px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:190px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:12px;background:#efede8;border-radius:6px;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:6px;background:var(--c);transition:width .6s}
+.bar em{font-style:normal;text-align:left;color:#6b6872;font-variant-numeric:tabular-nums}
+.feed{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}
+.feed div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:start;font-size:14px;border-bottom:1px solid #f0eee9;padding-bottom:8px}
+.feed i{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--c)}
+.feed time{color:#8a8790;font-size:12px}
+.dempty{color:#8a8790;font-size:14px;padding:10px 0}
+.dq{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dq button{background:#121214;color:#f4f2ee;border:0;border-radius:999px;padding:9px 16px;min-height:40px}
+.dq button:hover{background:#ff6a3d;color:#140804}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.drow{grid-template-columns:minmax(0,1fr)}}
+/* connections */
+.pad{flex:1;overflow-y:auto;padding:18px}
+.pad h2{font:700 clamp(40px,5vw,58px)/.9 Karantina,Heebo,sans-serif;margin:0 0 6px}
+.pad>p{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card h4{margin:0;display:flex;align-items:center;gap:8px;font-size:16px}
+.card h4 b{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--dc) 22%,transparent);color:var(--dc)}
+.card p{margin:0;color:var(--mute);font-size:13px;flex:1}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;border-radius:999px;padding:1px 8px;margin-inline-start:auto;border:1px solid var(--line);color:var(--mute);font-weight:400}
+.badge.ok{border-color:#1f5c42;color:var(--ok)}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:22px}
+.quick button{background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:start}
+.quick button:hover{border-color:var(--acc)}
+/* seo */
+.seoin{display:flex;gap:8px;max-width:680px}
+.seoin input{flex:1;background:var(--p);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:16px;direction:ltr;text-align:left}
+.seores{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+.ring{width:180px;height:180px}
+.checks{display:flex;flex-direction:column;gap:6px}
+.chk{display:grid;grid-template-columns:22px 170px minmax(0,1fr);gap:8px;align-items:start;background:var(--p);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.chk em{font-style:normal;color:var(--mute);overflow-wrap:anywhere}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:5px}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+@media(max-width:900px){
+ .side{display:none}
+ .sgrid{grid-template-columns:minmax(0,1fr)}
+ .bin,.insp{display:none}
+ .sgrid.showbin .bin{display:flex;position:absolute;inset-block:0;inset-inline-start:0;width:280px;z-index:8}
+}
+@media(max-width:640px){
+ .desks{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
+ .desk{padding:8px}.scr{display:none}
+ .logo span{display:none}
+ .pill{display:none}
+ .seores{grid-template-columns:minmax(0,1fr)}
+ .chk{grid-template-columns:22px minmax(0,1fr)}.chk em{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#f1efe9"/><ellipse cx="20" cy="20" rx="19" ry="7" fill="none" stroke="#ff6a3d" stroke-width="2.2" transform="rotate(-30 20 20)"/><circle cx="34" cy="12" r="3" fill="#ff6a3d"/></svg><span>NOVA</span></div>
+  <nav id="tabs">
+   <button data-v="dash" class="on">📊 לוח בקרה</button>
+   <button data-v="office">🏢 המשרד</button>
+   <button data-v="studio">🎬 סטודיו</button>
+   <button data-v="conn">🔌 חיבורים</button>
+   <button data-v="seo">📈 SEO</button>
+  </nav>
+  <div class="st">
+   <span class="pill" id="status"><i></i>מצב הדגמה</span>
+   <button class="ib" id="fs" title="מסך מלא" aria-label="מסך מלא">⛶</button>
+  </div>
+ </header>
+ <div id="note"></div>
+
+ <section class="view on" id="v-dash">
+  <div class="pad">
+   <div class="mono" id="dDate"></div>
+   <h2 id="dHello">שלום 👋</h2>
+   <p>מה הצוות של NOVA עשה מאז שפתחת את המשרד. כל מספר כאן מגיע מהמשימות האמיתיות שנתת.</p>
+   <div class="kpis">
+    <div class="kpi"><span>משימות שנשלחו</span><b id="k-sent">0</b></div>
+    <div class="kpi"><span>עבודות שהושלמו</span><b id="k-done">0</b></div>
+    <div class="kpi"><span>מיילים</span><b id="k-mail">0</b></div>
+    <div class="kpi"><span>פגישות ויומן</span><b id="k-cal">0</b></div>
+    <div class="kpi"><span>סרטונים</span><b id="k-vid">0</b></div>
+   </div>
+   <div class="drow">
+    <div class="dcard"><h3>עבודה לפי עובד <span class="mono">משימות</span></h3><div class="bars" id="dBars"></div></div>
+    <div class="dcard"><h3>פעילות אחרונה <span class="mono" id="dLive">פנוי</span></h3><div class="feed" id="dFeed"><div class="dempty">עוד אין פעילות. נסה אחת מהפעולות למטה.</div></div></div>
+   </div>
+   <div class="dq" id="dq"></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-office">
+  <div class="floor" id="floor">
+   <div class="desks" id="desks"></div>
+   <div class="layer" id="olayer"></div>
+  </div>
+  <aside class="side">
+   <h3>הצוות</h3>
+   <div class="team" id="team"></div>
+   <h3>יומן פעילות</h3>
+   <div class="log" id="log"><div class="empty" id="logEmpty">תן לצוות משימה בשורה למטה, והעכברים יתחילו לעבוד.</div></div>
+  </aside>
+ </section>
+
+ <section class="view" id="v-studio">
+  <div class="sgrid" id="sgrid">
+   <div class="bin">
+    <div class="btabs" id="btabs">
+     <button data-b="media" class="on">מדיה</button>
+     <button data-b="text" id="bt-text">טקסט</button>
+     <button data-b="ai" id="bt-ai">AI</button>
+     <button data-b="audio" id="bt-audio">אודיו</button>
+     <button data-b="crew">צוות</button>
+    </div>
+    <div class="bp on" data-b="media">
+     <label class="up">⬆ העלה וידאו או תמונות<input type="file" id="upMedia" accept="video/*,image/*" multiple hidden></label>
+     <div class="items" id="binItems"></div>
+     <div class="tiny" id="binEmpty">הקבצים נשארים במחשב שלך ולא עולים לשום שרת.</div>
+    </div>
+    <div class="bp" data-b="text">
+     <div class="pre">
+      <button data-t="title"><b>כותרת גדולה</b><div class="tiny">לפתיחה של הסרטון</div></button>
+      <button data-t="sub"><b>כתובית</b><div class="tiny">טקסט עם רקע בתחתית</div></button>
+      <button data-t="pop"><b>טקסט קופץ</b><div class="tiny">צהוב, מודגש, באמצע</div></button>
+     </div>
+    </div>
+    <div class="bp" data-b="ai">
+     <input type="text" id="aiPrompt" placeholder="תאר תמונה: שקיעה מעל קפה בים…">
+     <select id="aiStyle"><option value="sunset">שקיעה</option><option value="neon">ניאון</option><option value="pastel">פסטל</option><option value="space">חלל</option><option value="forest">טבע</option></select>
+     <button class="go" id="aiGen">✨ צור תמונת רקע</button>
+     <div class="tiny">התמונה נוצרת בדפדפן מתוך התיאור. לתמונות AI אמיתיות לחץ "בקש מקלוד".</div>
+     <button class="ghost" id="aiAsk">בקש מקלוד רעיונות לתמונות</button>
+    </div>
+    <div class="bp" data-b="audio">
+     <label class="up">⬆ העלה מוזיקה או קול<input type="file" id="upAudio" accept="audio/*" hidden></label>
+     <button class="ghost" id="genMusic">🎵 צור מוזיקת רקע</button>
+     <div class="tiny">המוזיקה נוצרת בדפדפן ובאורך של הסרטון.</div>
+    </div>
+    <div class="bp" data-b="crew">
+     <b>עריכה אוטומטית על ידי הצוות</b>
+     <input type="text" id="crewTitle" placeholder="כותרת הסרטון">
+     <textarea id="crewScript" placeholder="שורה לכל סצנה&#10;למשל:&#10;הקפה הכי טוב בעיר&#10;פתוח כל יום מ-7 בבוקר&#10;בואו לטעום"></textarea>
+     <button class="go" id="crewGo">🎬 תן לצוות לערוך</button>
+     <div class="tiny">ליה יוצרת תמונות, נועם כותב כותרת, טל מוסיפה כתוביות, רון מוסיף מוזיקה, ואיתי מרכיב הכול.</div>
+    </div>
+   </div>
+   <div class="stage" id="stage">
+    <div class="cw"><canvas id="cv" width="540" height="960"></canvas></div>
+    <div class="ctrl">
+     <button class="ghost" id="binToggle" style="display:none">＋ מדיה</button>
+     <button class="play" id="playBtn" aria-label="נגן">▶</button>
+     <span class="time" id="time">00:00.0 / 00:10.0</span>
+    </div>
+   </div>
+   <div class="insp" id="insp"><h3>מאפיינים</h3><div class="tiny">בחר קליפ בציר הזמן כדי לערוך אותו.</div></div>
+  </div>
+  <div class="tl">
+   <div class="tlbar">
+    <button class="ghost" id="splitBtn">✂ פצל</button>
+    <button class="ghost" id="delBtn">🗑 מחק</button>
+    <span class="tiny">זום</span><input type="range" id="zoom" min="15" max="120" value="40" aria-label="זום">
+    <button class="go" id="exportBtn" style="margin-inline-start:auto;padding:6px 16px;min-height:34px">⬇ ייצא סרטון</button>
+   </div>
+   <div class="tlwrap" id="tlwrap">
+    <div class="tlin" id="tlin">
+     <div class="ruler" id="ruler"></div>
+     <div class="track" id="tr-v" data-n="וידאו ותמונות"></div>
+     <div class="track" id="tr-t" data-n="טקסט"></div>
+     <div class="track" id="tr-a" data-n="אודיו"></div>
+     <div class="ph" id="ph"></div>
+    </div>
+   </div>
+  </div>
+  <div class="layer" id="slayer"></div>
+ </section>
+
+ <section class="view" id="v-conn">
+  <div class="pad">
+   <h2>חיבורים</h2>
+   <p>NOVA משתמש בחיבורים שכבר הוספת לקלוד. חבר פעם אחת בהגדרות של קלוד, והצוות יוכל לקרוא מיילים, לקבוע פגישות, לכתוב מסמכים ועוד.</p>
+   <div class="cards" id="cards"></div>
+   <h2 style="margin-top:26px;font-size:20px">פעולות מהירות לעסק</h2>
+   <div class="quick" id="quick"></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-seo">
+  <div class="pad">
+   <h2>בדיקת SEO</h2>
+   <p>גיא, איש ה-SEO של הצוות, סורק את העמוד ובודק כותרות, תיאור, תמונות, מהירות, התאמה לנייד ועוד.</p>
+   <form class="seoin" id="seoForm"><input id="seoUrl" type="text" inputmode="url" placeholder="https://example.com" aria-label="כתובת אתר"><button class="go" id="seoGo">בדוק</button></form>
+   <div id="seoOut"></div>
+  </div>
+ </section>
+
+ <form class="cmd" id="cmd">
+  <input id="cmdIn" placeholder="תן משימה לצוות: ענה למיילים של היום, קבע פגישה, הכן סרטון לאינסטגרם…" aria-label="משימה לצוות">
+  <button class="go" id="cmdGo">שלח לצוות</button>
+ </form>
+ <div class="toast" id="toast"></div>
+</div>
+
+<script>
+{
+const RAW_ORIGIN="__NOVA_ORIGIN__";
+const ORIGIN=RAW_ORIGIN.indexOf("__NOVA")===0?location.origin:RAW_ORIGIN;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)};
+
+/* ---------- host bridge (MCP Apps) ---------- */
+const inHost=window.parent!==window;
+let live=false,rid=0;const pend={};
+function rpc(method,params){
+ if(!inHost)return Promise.reject(new Error("standalone"));
+ const id=++rid;
+ window.parent.postMessage({jsonrpc:"2.0",id,method,params:params||{}},"*");
+ return new Promise((res,rej)=>{pend[id]={res,rej};setTimeout(()=>{if(pend[id]){delete pend[id];rej(new Error("timeout"))}},45000)});
+}
+const notify=(method,params)=>{if(inHost)window.parent.postMessage({jsonrpc:"2.0",method,params:params||{}},"*")};
+let lastApplied="";
+function applyPayload(p){
+ if(!p||typeof p!=="object")return;
+ const k=JSON.stringify(p);if(k===lastApplied)return;lastApplied=k;
+ if(p.message){$("#note").textContent=p.message;$("#note").style.display="block"}
+ if(p.tab)show(p.tab==="connections"?"conn":p.tab);
+ if(Array.isArray(p.tasks)&&p.tasks.length)runTasks(p.tasks);
+ if(p.tab==="studio"&&(p.script||p.title))setTimeout(()=>crewEdit(p.script||"",p.title||""),500);
+}
+addEventListener("message",e=>{
+ if(e.source!==window.parent)return;
+ const m=e.data;if(!m||m.jsonrpc!=="2.0")return;
+ if(m.id!=null&&!m.method&&pend[m.id]){const p=pend[m.id];delete pend[m.id];m.error?p.rej(m.error):p.res(m.result);return}
+ if(!m.method)return;
+ const P=m.params||{};
+ if(m.method==="ui/notifications/tool-input")applyPayload(P.arguments);
+ else if(m.method==="ui/notifications/tool-result")applyPayload(P.structuredContent);
+ else if(m.method==="ui/notifications/host-context-changed")ctx(P);
+ if(m.id!=null){window.parent.postMessage(m.method==="ui/resource-teardown"||m.method==="ping"?{jsonrpc:"2.0",id:m.id,result:{}}:{jsonrpc:"2.0",id:m.id,error:{code:-32601,message:"not supported"}},"*")}
+});
+function ctx(c){if(!c)return;const dm=c.displayMode||(c.hostContext&&c.hostContext.displayMode);if(dm)document.body.classList.toggle("full",dm==="fullscreen")}
+function setLive(on){live=on;const s=$("#status");s.classList.toggle("live",on);s.lastChild.textContent=on?"מחובר לקלוד":"מצב הדגמה"}
+if(inHost){
+ rpc("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"NOVA",version:"1.0.0"},appCapabilities:{availableDisplayModes:["inline","fullscreen"]}})
+ .then(r=>{setLive(true);ctx(r&&r.hostContext);notify("ui/notifications/initialized")}).catch(()=>setLive(false));
+ const ro=new ResizeObserver(()=>notify("ui/notifications/size-changed",{width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight}));
+ ro.observe(document.documentElement);
+}else document.body.classList.add("solo");
+
+async function askClaude(text){
+ if(live){try{await rpc("ui/message",{role:"user",content:[{type:"text",text}]});toast("נשלח לקלוד ✓");return true}catch(e){}}
+ try{await navigator.clipboard.writeText(text)}catch(e){}
+ toast("מצב הדגמה: המשימה הועתקה. התקן את NOVA בקלוד כדי שהצוות יבצע אותה");
+ return false;
+}
+async function openLink(url){if(live){try{await rpc("ui/open-link",{url});return}catch(e){}}const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.click()}
+$("#fs").addEventListener("click",async()=>{
+ if(live){try{const r=await rpc("ui/request-display-mode",{mode:document.body.classList.contains("full")?"inline":"fullscreen"});document.body.classList.toggle("full",r&&r.mode==="fullscreen");return}catch(e){}}
+ try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}
+});
+
+/* ---------- team ---------- */
+const AG={
+ manager:{n:"מאיה",r:"מנהלת פרויקט",c:"#ff6a3d",d:"hq"},
+ writer:{n:"נועם",r:"כותב טקסטים",c:"#ffd166",d:"docs"},
+ ai_images:{n:"ליה",r:"תמונות AI",c:"#c77dff",d:"studio"},
+ video:{n:"איתי",r:"עורך וידאו",c:"#4cc9f0",d:"studio"},
+ music:{n:"רון",r:"מוזיקה וסאונד",c:"#80ed99",d:"studio"},
+ subtitles:{n:"טל",r:"כתוביות",c:"#f4a261",d:"studio"},
+ email:{n:"דנה",r:"מיילים",c:"#ef476f",d:"gmail"},
+ calendar:{n:"יואב",r:"יומן ופגישות",c:"#06d6a0",d:"calendar"},
+ docs:{n:"שירה",r:"מסמכים וגיליונות",c:"#5aa9ff",d:"docs"},
+ whatsapp:{n:"עומר",r:"וואטסאפ ולקוחות",c:"#25d366",d:"whatsapp"},
+ social:{n:"נוי",r:"רשתות חברתיות",c:"#ff70a6",d:"meta"},
+ seo:{n:"גיא",r:"SEO וגוגל",c:"#b5e550",d:"seo"}
+};
+const DESKS=[
+ ["gmail","Gmail","✉","#ef476f"],["calendar","יומן גוגל","📅","#06d6a0"],["hq","חדר ישיבות","★","#ff6a3d"],["docs","Docs · Sheets · Drive","📄","#5aa9ff"],
+ ["whatsapp","WhatsApp","💬","#25d366"],["meta","Instagram · Facebook","◎","#ff70a6"],["studio","סטודיו וידאו","▶","#4cc9f0"],["seo","SEO · גוגל","↗","#b5e550"]
+];
+$("#desks").innerHTML=DESKS.map(([id,n,ic,c])=>`<div class="desk" id="dk-${id}" style="--dc:${c}"><h4><b>${ic}</b>${n}</h4><div class="scr"><i style="--w:80%"></i><i style="--w:55%"></i><i style="--w:68%"></i></div><small>פנוי</small></div>`).join("");
+$("#team").innerHTML=Object.values(AG).map(a=>`<span style="--c:${a.c}"><i></i>${a.n} · ${a.r}</span>`).join("");
+const ARROW='<svg viewBox="0 0 20 24"><path d="M2 2v18l5-5 4 8 3-1.4-4-7.8h7z" fill="currentColor" stroke="#0b0b0e" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+function makeCursor(key,layer){
+ const a=AG[key],el=document.createElement("div");
+ el.className="cur";el.style.setProperty("--c",a.c);el.style.color=a.c;
+ el.innerHTML=ARROW+`<span class="tag">${a.n} · ${a.r}</span><span class="say"></span>`;
+ layer.appendChild(el);return{key,el,x:0,y:0,busy:false,layer};
+}
+function place(c,x,y,instant){
+ const L=c.layer.getBoundingClientRect();x=Math.max(4,Math.min(L.width-130,x));y=Math.max(4,Math.min(L.height-60,y));
+ c.x=x;c.y=y;if(instant){c.el.style.transition="none";requestAnimationFrame(()=>c.el.style.transition="")}
+ c.el.style.transform=`translate(${x}px,${y}px)`;
+}
+function pointIn(el,layer){const r=el.getBoundingClientRect(),L=layer.getBoundingClientRect();return{x:r.left-L.left+r.width*rnd(.15,.75),y:r.top-L.top+r.height*rnd(.25,.7)}}
+function goTo(c,el,instant){if(!el||!el.getBoundingClientRect().width)return;const p=pointIn(el,c.layer);place(c,p.x,p.y,instant)}
+function click(c){c.el.classList.remove("click");void c.el.offsetWidth;c.el.classList.add("click")}
+function say(c,t,ms=3600){c.el.querySelector(".say").textContent=t;c.el.classList.add("talk");clearTimeout(c._s);c._s=setTimeout(()=>c.el.classList.remove("talk"),ms)}
+
+const olayer=$("#olayer"),OC={};
+for(const k in AG)OC[k]=makeCursor(k,olayer);
+function homeAll(instant){for(const k in OC)if(!OC[k].busy)goTo(OC[k],$("#dk-"+AG[k].d),instant)}
+requestAnimationFrame(()=>homeAll(true));
+addEventListener("resize",()=>{homeAll(true);homeStudio(true)});
+setInterval(()=>{if(cur!=="office")return;const ks=Object.keys(OC);for(let i=0;i<3;i++){const c=OC[ks[Math.random()*ks.length|0]];if(!c.busy)goTo(c,$("#dk-"+(Math.random()<.75?AG[c.key].d:DESKS[Math.random()*8|0][0])))}},1800);
+
+const deskWork={};
+function deskBusy(id,who,on){
+ const d=$("#dk-"+id);if(!d)return;deskWork[id]=(deskWork[id]||0)+(on?1:-1);
+ d.classList.toggle("busy",deskWork[id]>0);d.querySelector("small").textContent=deskWork[id]>0?"בעבודה: "+who:"פנוי";
+}
+function logLine(key,text,done){
+ $("#logEmpty")?.remove();const a=AG[key],d=document.createElement("div");d.style.setProperty("--c",a.c);
+ const t=new Date();d.innerHTML=`<time>${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}</time><b></b> <span></span>`;
+ d.querySelector("b").textContent=a.n+" · "+a.r+":";d.querySelector("span").textContent=text;if(done)d.classList.add("done");
+ $("#log").prepend(d);while($("#log").children.length>60)$("#log").lastChild.remove();feed(key,text,done);return d;
+}
+async function work(key,text,status){
+ const c=OC[key]||OC.manager;key=c.key;const desk=AG[key].d;
+ c.busy=true;goTo(c,$("#dk-"+desk));await sleep(1150);click(c);say(c,text);deskBusy(desk,AG[key].n,true);
+ const line=logLine(key,text,status==="done");
+ await sleep(rnd(2600,4200));
+ if(status!=="done"){goTo(c,$("#dk-hq"));await sleep(1200);click(c);line.classList.add("done")}
+ stats.done[key]=(stats.done[key]||0)+1;renderDash();
+ deskBusy(desk,"",false);c.busy=false;
+}
+function runTasks(tasks){if(cur!=="office"&&!tasks.some(t=>["video","music","subtitles","ai_images"].includes(t.agent)))show("office");tasks.forEach((t,i)=>setTimeout(()=>work(AG[t.agent]?t.agent:"manager",String(t.task||"").slice(0,140),t.status),i*700))}
+
+const ROUTES=[
+ [/סרטון|וידאו|רילס|טיקטוק|קליפ|video|reel/i,[["video","מרכיב את הסרטון בסטודיו"],["writer","כותב תסריט וכותרות"],["ai_images","מכינה תמונות לסצנות"],["music","בוחר מוזיקה"],["subtitles","מוסיפה כתוביות"]]],
+ [/מייל|מיילים|ג'ימייל|gmail|דואר/i,[["email","קוראת את תיבת הדואר ומכינה תשובות"],["writer","מנסח תשובות"]]],
+ [/פגישה|פגישות|יומן|תזמן|קבע|calendar/i,[["calendar","בודק זמנים פנויים ביומן"],["email","שולחת הזמנה"]]],
+ [/מסמך|דוח|דו"ח|גיליון|טבלה|הצעת מחיר|חשבונית|docs|sheet|drive/i,[["docs","פותחת מסמך ב-Google Docs"],["writer","כותב את התוכן"]]],
+ [/וואטסאפ|ווטסאפ|whatsapp|לקוח|לקוחות/i,[["whatsapp","עובר על הודעות הלקוחות"],["writer","מכין תשובות"]]],
+ [/פוסט|אינסטגרם|פייסבוק|מטא|סטורי|instagram|facebook|meta/i,[["social","מתכננת פוסט"],["writer","כותב כיתוב והאשטגים"],["ai_images","מכינה תמונה לפוסט"]]],
+ [/seo|קידום|גוגל|google|מילות מפתח/i,[["seo","סורק את האתר ומילות המפתח"],["writer","משפר טקסטים לגוגל"]]]
+];
+function route(text){let out=[["manager","מחלקת את המשימה לצוות"]];for(const [re,list] of ROUTES)if(re.test(text))out=out.concat(list);if(out.length===1)out.push(["writer","עובד על המשימה"]);
+ const seen=new Set();return out.filter(([a])=>!seen.has(a)&&seen.add(a)).map(([agent,task])=>({agent,task}))}
+const PROMPT_TAIL=`\n\n(נשלח מ-NOVA) בצע את המשימה בעזרת החיבורים שלי בקלוד, כמו Gmail, Google Calendar, Google Drive, Docs ו-Sheets, לפי מה שמחובר. לפני שליחת הודעות, מחיקה או קביעת פגישות, שאל אותי. בסוף קרא ל-open_nova עם tasks שמראות מה כל עובד עשה (status: "done"). העובדים: manager, writer, ai_images, video, music, subtitles, email, calendar, docs, whatsapp, social, seo.`;
+$("#cmd").addEventListener("submit",async e=>{
+ e.preventDefault();const t=$("#cmdIn").value.trim();if(!t)return;$("#cmdIn").value="";
+ const tasks=route(t);stats.sent++;renderDash();if(cur!=="office")show("office");runTasks(tasks);
+ await askClaude("משימה לצוות של NOVA: "+t+PROMPT_TAIL);
+});
+
+/* ---------- dashboard ---------- */
+const stats={sent:0,done:{}};
+function feed(key,text,done){const f=$("#dFeed");f.querySelector(".dempty")?.remove();const a=AG[key],d=document.createElement("div");d.style.setProperty("--c",a.c);
+ const t=new Date();d.innerHTML="<i></i><span><b></b> <span></span></span><time></time>";d.querySelector("b").textContent=a.n+":";d.querySelector("span span").textContent=text+(done?" ✓":"");
+ d.querySelector("time").textContent=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");f.prepend(d);while(f.children.length>40)f.lastChild.remove()}
+function renderDash(){
+ const D=stats.done,sum=k=>k.reduce((s,x)=>s+(D[x]||0),0),tot=Object.values(D).reduce((a,b)=>a+b,0);
+ $("#k-sent").textContent=stats.sent;$("#k-done").textContent=tot;$("#k-mail").textContent=sum(["email"]);$("#k-cal").textContent=sum(["calendar"]);$("#k-vid").textContent=sum(["video"]);
+ const max=Math.max(1,...Object.keys(AG).map(k=>D[k]||0));
+ $("#dBars").innerHTML=Object.entries(AG).map(([k,a])=>`<div class="bar" style="--c:${a.c}"><span>${a.n} · ${a.r}</span><span class="tr"><i style="width:${(D[k]||0)/max*100}%"></i></span><em>${D[k]||0}</em></div>`).join("");
+ const busy=Object.values(OC).filter(c=>c.busy).length;$("#dLive").textContent=busy?busy+" בעבודה עכשיו":"פנוי";
+}
+{const h=new Date().getHours();$("#dHello").textContent=(h<5?"לילה טוב":h<12?"בוקר טוב":h<17?"צהריים טובים":h<21?"ערב טוב":"לילה טוב")+" 👋";
+ $("#dDate").textContent=new Date().toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"});}
+$("#dq").innerHTML=QUICK_D().map(q=>`<button>${esc(q)}</button>`).join("");
+function QUICK_D(){return["📬 סכם לי את המיילים של היום","📅 מה יש לי ביומן השבוע?","🎬 תכין לי סרטון לאינסטגרם","🔎 בדוק את ה-SEO של האתר שלי"]}
+$("#dq").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.textContent.replace(/^\S+\s/,"");
+ if(/SEO/.test(t)){show("seo");$("#seoUrl").focus();return}if(/סרטון/.test(t)){show("studio");openBin("crew");return}
+ stats.sent++;show("office");runTasks(route(t));askClaude("משימה לצוות של NOVA: "+t+PROMPT_TAIL)});
+setInterval(()=>{if(cur==="dash")renderDash()},2000);
+
+/* ---------- tabs ---------- */
+let cur="dash";
+function show(v){cur=v;$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+ if(v==="office")requestAnimationFrame(()=>homeAll(true));if(v==="dash")renderDash();if(v==="studio")requestAnimationFrame(()=>{fitTl();homeStudio(true);draw()})}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
+
+/* ---------- connections ---------- */
+const CONNS=[
+ {n:"Gmail",ic:"✉",c:"#ef476f",d:"קריאת מיילים, סיכומים וטיוטות תשובה.",try:"סכם לי את המיילים החשובים מהיום ב-Gmail והכן טיוטות תשובה."},
+ {n:"Google Calendar",ic:"📅",c:"#06d6a0",d:"זמנים פנויים, קביעת פגישות ותזכורות.",try:"מה יש לי ביומן השבוע? תמצא לי שעתיים פנויות לפגישה עם לקוח."},
+ {n:"Google Drive",ic:"🗂",c:"#ffc857",d:"חיפוש קבצים ותיקיות של העסק.",try:"חפש לי ב-Google Drive את הקבצים האחרונים שקשורים ללקוחות."},
+ {n:"Google Docs",ic:"📄",c:"#5aa9ff",d:"כתיבת הצעות מחיר, חוזים ומסמכים.",try:"כתוב לי הצעת מחיר מסודרת ב-Google Docs."},
+ {n:"Google Sheets",ic:"▦",c:"#3ddc97",d:"טבלאות הכנסות, לקוחות ומלאי.",try:"צור לי ב-Google Sheets טבלת מעקב לקוחות עם סטטוס ותאריך."},
+ {n:"Canva",ic:"◆",c:"#7d5cff",d:"עיצובים ופוסטים מוכנים.",try:"עצב לי פוסט לאינסטגרם על מבצע של 20% הנחה."},
+ {n:"WhatsApp Business",ic:"💬",c:"#25d366",d:"מענה ללקוחות ותזכורות. דורש חשבון Meta Business מאומת.",soon:1},
+ {n:"Meta · Instagram",ic:"◎",c:"#ff70a6",d:"פרסום פוסטים ותגובות. דורש אפליקציית מפתחים של Meta.",soon:1}
+];
+$("#cards").innerHTML=CONNS.map((x,i)=>`<div class="card" style="--dc:${x.c}"><h4><b>${x.ic}</b>${esc(x.n)}<span class="badge${x.soon?"":" ok"}">${x.soon?"בקרוב":"דרך קלוד"}</span></h4><p>${esc(x.d)}</p><div class="acts">${x.soon?`<button class="ghost" data-ask="${i}">שאל את קלוד איך מחברים</button>`:`<button class="ghost" data-link="1">חבר בקלוד</button><button class="go" data-try="${i}">נסה</button>`}</div></div>`).join("");
+$("#cards").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.link)openLink("https://claude.ai/settings/connectors");
+ else if(b.dataset.try){const x=CONNS[+b.dataset.try];runTasks(route(x.try));askClaude(x.try+PROMPT_TAIL)}
+ else if(b.dataset.ask){const x=CONNS[+b.dataset.ask];askClaude(`איך אני מחבר את ${x.n} לעסק שלי ומה צריך בשביל זה? תסביר צעד אחרי צעד.`)}});
+const QUICK=["📬 תענה על כל המיילים שלא נענו מהיום","📅 קבע לי פגישה עם לקוח ביום הכי פנוי השבוע","🧾 הכן הצעת מחיר ב-Docs ושלח לי קישור","📊 דוח שבועי של הכנסות ב-Sheets","📱 תכנן 5 פוסטים לאינסטגרם לשבוע הבא","🎬 תכין תסריט לסרטון טיקטוק לעסק","⭐ כתוב תשובות לביקורות של לקוחות","🔎 בדוק את ה-SEO של האתר שלי ותן רשימת תיקונים"];
+$("#quick").innerHTML=QUICK.map(q=>`<button>${esc(q)}</button>`).join("");
+$("#quick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.textContent.replace(/^\S+\s/,"");stats.sent++;show("office");runTasks(route(t));askClaude("משימה לצוות של NOVA: "+t+PROMPT_TAIL)});
+
+/* ---------- SEO ---------- */
+async function audit(url){
+ if(live){try{const r=await rpc("tools/call",{name:"seo_audit",arguments:{url}});if(r&&r.structuredContent)return r.structuredContent}catch(e){}}
+ const r=await fetch(ORIGIN+"/mcp",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"seo_audit",arguments:{url}}})});
+ const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result.structuredContent;
+}
+$("#seoForm").addEventListener("submit",async e=>{
+ e.preventDefault();const url=$("#seoUrl").value.trim();if(!url)return;
+ const out=$("#seoOut"),btn=$("#seoGo");btn.disabled=true;btn.textContent="בודק…";out.innerHTML='<p class="tiny" style="margin-top:16px">גיא סורק את העמוד…</p>';
+ work("seo","סורק את "+url,"done");
+ try{
+  const r=await audit(url);
+  if(r.error){out.innerHTML=`<p style="color:var(--bad);margin-top:16px"></p>`;out.firstChild.textContent=r.error}
+  else{
+   const col=r.score>=80?"var(--ok)":r.score>=55?"var(--warn)":"var(--bad)",C=2*Math.PI*70;
+   out.innerHTML=`<div class="seores"><svg class="ring" viewBox="0 0 180 180"><circle cx="90" cy="90" r="70" fill="none" stroke="#22222c" stroke-width="14"/><circle cx="90" cy="90" r="70" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*r.score/100} ${C}" transform="rotate(-90 90 90)"/><text x="90" y="98" text-anchor="middle" fill="#f1efe9" font-size="44" font-weight="800" font-family="Space Grotesk">${+r.score||0}</text><text x="90" y="124" text-anchor="middle" fill="#9c9aa6" font-size="13">מתוך 100</text></svg><div><div class="checks" id="chks"></div><button class="go" id="seoFix" style="margin-top:12px">🛠 תקן את זה עם קלוד</button></div></div>`;
+   const ch=$("#chks");const order={bad:0,warn:1,ok:2};
+   [...r.checks].sort((a,b)=>order[a.status]-order[b.status]).forEach(c=>{const d=document.createElement("div");d.className="chk";d.innerHTML=`<span class="dot ${c.status==="ok"?"ok":c.status==="warn"?"warn":"bad"}"></span><b></b><em></em>`;d.querySelector("b").textContent=c.label;d.querySelector("em").textContent=c.detail;ch.appendChild(d)});
+   $("#seoFix").addEventListener("click",()=>{const bad=r.checks.filter(c=>c.status!=="ok").map(c=>`- ${c.label}: ${c.detail}`).join("\n");
+    askClaude(`בדיקת SEO של NOVA עבור ${r.url}: ציון ${r.score}/100.\nבעיות:\n${bad}\n\nתשתמש ב-skill של nova-seo אם הוא מותקן, ותן לי רשימת תיקונים מסודרת לפי עדיפות, כולל title ו-meta description מוכנים להעתקה.`)});
+  }
+ }catch(err){out.innerHTML='<p style="color:var(--bad);margin-top:16px">הבדיקה נכשלה. נסה שוב בעוד רגע.</p>'}
+ btn.disabled=false;btn.textContent="בדוק";
+});
+
+/* ---------- studio ---------- */
+const cv=$("#cv"),g=cv.getContext("2d"),W=cv.width,H=cv.height;
+let clips=[],sel=null,t=0,playing=false,pps=40,uid=0,last=0;
+const bin=[];
+const total=()=>Math.max(10,...clips.map(c=>c.start+c.dur));
+const fmt=s=>{s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":"+(s%60).toFixed(1).padStart(4,"0")};
+function addClip(o){const c={id:++uid,start:0,dur:3,in:0,...o};if(o.start==null){const same=clips.filter(x=>x.track===c.track);c.start=same.length?Math.max(...same.map(x=>x.start+x.dur)):0}clips.push(c);sel=c.id;renderTl();renderInsp();draw();return c}
+function renderTl(){
+ const tot=total()+6,w=tot*pps;$("#tlin").style.width=w+"px";
+ let r="";const step=pps<25?5:pps<60?2:1;for(let s=0;s<=tot;s+=step)r+=`<span style="left:${s*pps}px">${s}s</span>`;$("#ruler").innerHTML=r;
+ for(const tr of["v","t","a"]){const el=$("#tr-"+tr);el.querySelectorAll(".clip").forEach(n=>n.remove());
+  for(const c of clips.filter(x=>x.track===tr)){const d=document.createElement("div");d.className="clip "+tr+(c.id===sel?" sel":"");d.dataset.id=c.id;
+   d.style.left=c.start*pps+"px";d.style.width=Math.max(12,c.dur*pps)+"px";d.textContent=c.label||c.text||"קליפ";const h=document.createElement("i");h.className="h";d.appendChild(h);el.appendChild(d)}}
+ $("#ph").style.left=t*pps+"px";$("#time").textContent=fmt(t)+" / "+fmt(total());
+}
+function fitTl(){renderTl()}
+function seek(s){t=Math.max(0,Math.min(total(),s));syncMedia(true);renderTl();draw()}
+$("#ruler").addEventListener("pointerdown",e=>{const r=$("#tlin").getBoundingClientRect();seek((e.clientX-r.left)/pps)});
+$("#zoom").addEventListener("input",e=>{pps=+e.target.value;renderTl()});
+let drag=null;
+$("#tlin").addEventListener("pointerdown",e=>{const d=e.target.closest(".clip");if(!d)return;const c=clips.find(x=>x.id==d.dataset.id);sel=c.id;
+ drag={c,mode:e.target.classList.contains("h")?"r":"m",x:e.clientX,s:c.start,d:c.dur};d.setPointerCapture(e.pointerId);renderTl();renderInsp()});
+$("#tlin").addEventListener("pointermove",e=>{if(!drag)return;const dx=(e.clientX-drag.x)/pps,c=drag.c;
+ if(drag.mode==="m")c.start=Math.max(0,Math.round((drag.s+dx)*10)/10);else c.dur=Math.max(.3,Math.round((drag.d+dx)*10)/10);
+ const n=$(`.clip[data-id="${c.id}"]`);if(n){n.style.left=c.start*pps+"px";n.style.width=Math.max(12,c.dur*pps)+"px"}draw()});
+addEventListener("pointerup",()=>{if(drag){drag=null;renderTl();renderInsp()}});
+function selClip(){return clips.find(c=>c.id===sel)}
+function renderInsp(){
+ const c=selClip(),el=$("#insp");if(!c){el.innerHTML='<h3>מאפיינים</h3><div class="tiny">בחר קליפ בציר הזמן כדי לערוך אותו.</div>';return}
+ el.innerHTML=`<h3>${c.track==="t"?"טקסט":c.track==="a"?"אודיו":"מדיה"}</h3>
+ ${c.track==="t"?`<label>טקסט<textarea id="iText" rows="3"></textarea></label><div class="row2"><label>צבע<input type="color" id="iColor"></label><label>גודל<input type="number" id="iSize" min="20" max="160"></label></div><label>מיקום אנכי<input type="range" id="iY" min="5" max="95"></label><label><span><input type="checkbox" id="iBg"> רקע מאחורי הטקסט</span></label>`:""}
+ <div class="row2"><label>התחלה (שנ׳)<input type="number" step="0.1" id="iStart"></label><label>משך (שנ׳)<input type="number" step="0.1" id="iDur"></label></div>
+ ${c.track!=="t"?`<label>עוצמת קול<input type="range" id="iVol" min="0" max="100"></label>`:""}
+ <button class="ghost" id="iDel">🗑 מחק קליפ</button>`;
+ const bind=(id,prop,conv=v=>v,ev="input")=>{const n=$("#"+id);if(!n)return;if(n.type==="checkbox")n.checked=!!c[prop];else n.value=prop==="vol"?Math.round((c.vol??1)*100):c[prop];
+  n.addEventListener(ev,()=>{c[prop]=n.type==="checkbox"?n.checked:conv(n.value);if(prop==="text")c.label=c.text;renderTl();draw()})};
+ bind("iText","text");bind("iColor","color");bind("iSize","size",Number);bind("iY","y",Number);bind("iBg","bg",v=>v,"change");
+ bind("iStart","start",v=>Math.max(0,+v||0),"change");bind("iDur","dur",v=>Math.max(.3,+v||.3),"change");bind("iVol","vol",v=>v/100);
+ $("#iDel").addEventListener("click",del);
+}
+function del(){const c=selClip();if(!c)return;if(c.el&&c.el.pause)c.el.pause();clips=clips.filter(x=>x!==c);sel=null;renderTl();renderInsp();draw()}
+$("#delBtn").addEventListener("click",del);
+addEventListener("keydown",e=>{if(cur!=="studio"||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==="Delete"||e.key==="Backspace")del();if(e.key===" "){e.preventDefault();toggle()}});
+$("#splitBtn").addEventListener("click",()=>{const c=selClip();if(!c||t<=c.start+.1||t>=c.start+c.dur-.1){toast("שים את הסמן האדום על הקליפ שבחרת");return}
+ const n={...c,id:++uid,start:t,dur:c.start+c.dur-t,in:(c.in||0)+(t-c.start)};c.dur=t-c.start;clips.push(n);sel=n.id;renderTl();renderInsp()});
+
+function cover(img,iw,ih,alpha){if(!iw||!ih)return;const s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;g.globalAlpha=alpha;g.drawImage(img,(W-w)/2,(H-h)/2,w,h);g.globalAlpha=1}
+function wrap(text,maxW){const out=[];for(const para of String(text).split("\n")){let line="";for(const w of para.split(" ")){const tt=line?line+" "+w:w;if(g.measureText(tt).width>maxW&&line){out.push(line);line=w}else line=tt}out.push(line)}return out}
+function draw(){
+ g.fillStyle="#000";g.fillRect(0,0,W,H);
+ for(const c of clips.filter(c=>c.track==="v"&&t>=c.start&&t<c.start+c.dur)){
+  const local=t-c.start,a=Math.min(1,.3+.7*local/.35,(c.dur-local)/.25+.0001);
+  if(c.kind==="video"&&c.el.readyState>=2)cover(c.el,c.el.videoWidth,c.el.videoHeight,Math.max(0,Math.min(1,a)));
+  else if(c.img&&c.img.complete){const z=1+local*.025;g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);cover(c.img,c.img.naturalWidth,c.img.naturalHeight,Math.max(0,Math.min(1,a)));g.restore()}
+ }
+ for(const c of clips.filter(c=>c.track==="t"&&t>=c.start&&t<c.start+c.dur)){
+  const local=t-c.start,pop=Math.min(1,local/.25);
+  g.save();g.globalAlpha=Math.min(1,(c.start+c.dur-t)/.2,pop);g.direction="rtl";g.textAlign="center";g.textBaseline="middle";
+  g.font=`800 ${c.size}px Heebo, sans-serif`;const lines=wrap(c.text,W*.84),lh=c.size*1.18,y0=H*c.y/100-(lines.length-1)*lh/2;
+  const sc=.85+.15*pop;g.translate(W/2,H*c.y/100);g.scale(sc,sc);g.translate(-W/2,-H*c.y/100);
+  lines.forEach((ln,i)=>{const y=y0+i*lh;if(c.bg){const w=g.measureText(ln).width+28;g.fillStyle="rgba(0,0,0,.65)";g.beginPath();g.roundRect?g.roundRect(W/2-w/2,y-lh/2,w,lh,12):g.rect(W/2-w/2,y-lh/2,w,lh);g.fill()}
+   else{g.lineWidth=Math.max(4,c.size/9);g.strokeStyle="rgba(0,0,0,.85)";g.lineJoin="round";g.strokeText(ln,W/2,y)}g.fillStyle=c.color;g.fillText(ln,W/2,y)});
+  g.restore();
+ }
+ if(!clips.length){g.fillStyle="#55556a";g.font="500 26px Heebo";g.textAlign="center";g.direction="rtl";g.fillText("העלה מדיה או לחץ \"צוות\"",W/2,H/2-10);g.font="400 20px Heebo";g.fillText("כדי שהעכברים יערכו בשבילך",W/2,H/2+26)}
+}
+function syncMedia(force){
+ for(const c of clips){if(!c.el||c.kind==="image")continue;const on=t>=c.start&&t<c.start+c.dur,want=t-c.start+(c.in||0);
+  c.el.volume=Math.max(0,Math.min(1,c.vol??1));
+  if(on){if(force||Math.abs(c.el.currentTime-want)>.3)try{c.el.currentTime=want}catch(e){}if(playing&&c.el.paused)c.el.play().catch(()=>{});if(!playing&&!c.el.paused)c.el.pause()}
+  else if(!c.el.paused)c.el.pause()}
+}
+function frame(now){if(!playing)return;t+=(now-last)/1000;last=now;if(t>=total()){t=total();toggle(false);if(rec)stopRec();return}syncMedia(false);draw();renderPh();requestAnimationFrame(frame)}
+function renderPh(){$("#ph").style.left=t*pps+"px";$("#time").textContent=fmt(t)+" / "+fmt(total())}
+function toggle(force){playing=force??!playing;$("#playBtn").textContent=playing?"❚❚":"▶";if(playing){if(t>=total()-.05)t=0;last=performance.now();syncMedia(true);requestAnimationFrame(frame)}else syncMedia(false)}
+$("#playBtn").addEventListener("click",()=>toggle());
+
+$("#btabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$$("#btabs button").forEach(x=>x.classList.toggle("on",x===b));$$(".bp").forEach(p=>p.classList.toggle("on",p.dataset.b===b.dataset.b))});
+const openBin=name=>$(`#btabs [data-b="${name}"]`).click();
+function mediaEl(file){const url=URL.createObjectURL(file);if(file.type.startsWith("image/")){const i=new Image();i.src=url;return{kind:"image",img:i,url}}
+ const v=document.createElement(file.type.startsWith("audio/")?"audio":"video");v.src=url;v.preload="auto";v.playsInline=true;v.crossOrigin="anonymous";return{kind:file.type.startsWith("audio/")?"audio":"video",el:v,url}}
+function renderBin(){$("#binItems").innerHTML=bin.map((b,i)=>`<button data-i="${i}" title="הוסף לציר הזמן">${b.kind==="video"?`<video src="${b.url}" muted></video>`:`<img src="${b.url}" alt="">`}<span>${esc(b.name)}</span></button>`).join("");$("#binEmpty").style.display=bin.length?"none":""}
+function binToClip(b,start){
+ if(b.kind==="video"){const el=document.createElement("video");el.src=b.url;el.preload="auto";el.playsInline=true;const c=addClip({track:"v",kind:"video",el,label:b.name,start,dur:5});
+  el.addEventListener("loadedmetadata",()=>{if(isFinite(el.duration)){c.dur=Math.min(el.duration,30);renderTl()}},{once:true});el.addEventListener("seeked",()=>{if(!playing)draw()});return c}
+ return addClip({track:"v",kind:"image",img:b.img,label:b.name,start,dur:3});
+}
+$("#upMedia").addEventListener("change",e=>{for(const f of e.target.files){const m=mediaEl(f);const b={...m,name:f.name};bin.push(b);binToClip(b)}e.target.value="";renderBin();toast("נוסף לציר הזמן")});
+$("#binItems").addEventListener("click",e=>{const b=e.target.closest("button");if(b)binToClip(bin[+b.dataset.i])});
+$("#upAudio").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const m=mediaEl(f);const c=addClip({track:"a",kind:"audio",el:m.el,label:"🎵 "+f.name,start:0,dur:total()});
+ m.el.addEventListener("loadedmetadata",()=>{if(isFinite(m.el.duration)){c.dur=Math.min(m.el.duration,total());renderTl()}},{once:true});e.target.value=""});
+const TXT={title:{text:"הכותרת שלך",size:86,color:"#ffffff",y:22,bg:false,dur:3},sub:{text:"כתובית לדוגמה",size:44,color:"#ffffff",y:84,bg:true,dur:3},pop:{text:"וואו!",size:110,color:"#ffd166",y:50,bg:false,dur:2}};
+$$(".pre button").forEach(b=>b.addEventListener("click",()=>{const p=TXT[b.dataset.t];addClip({track:"t",...p,label:p.text,start:t});
+ const c=SC.writer;if(c){goTo(c,$("#tr-t"));setTimeout(()=>{click(c);say(c,"הוספתי טקסט ✍")},1100)}}));
+
+/* AI background generator (local, from prompt) */
+const PAL={sunset:["#ff7b54","#ffb26b","#6a2c70","#2d1b3d"],neon:["#0d0221","#ff2a6d","#05d9e8","#d1f7ff"],pastel:["#ffd6e0","#c1fba4","#a0c4ff","#fffffc"],space:["#03001c","#301e67","#5b8fb9","#b6eada"],forest:["#0b3d20","#2d6a4f","#95d5b2","#f1faee"]};
+function hash(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+function genImage(prompt,style){
+ const c=document.createElement("canvas");c.width=540;c.height=960;const x=c.getContext("2d");let s=hash(prompt+style)||1;const R=()=>(s=Math.imul(s,1664525)+1013904223>>>0)/4294967296;
+ const p=PAL[style]||PAL.sunset,gr=x.createLinearGradient(0,0,R()*200,960);gr.addColorStop(0,p[0]);gr.addColorStop(.55,p[2]);gr.addColorStop(1,p[3]);x.fillStyle=gr;x.fillRect(0,0,540,960);
+ if(style==="space"||style==="neon")for(let i=0;i<160;i++){x.fillStyle=`rgba(255,255,255,${R()*.8})`;x.beginPath();x.arc(R()*540,R()*960,R()*1.8,0,7);x.fill()}
+ x.globalCompositeOperation="screen";for(let i=0;i<7;i++){const rx=R()*540,ry=R()*960,rr=80+R()*260,rg=x.createRadialGradient(rx,ry,0,rx,ry,rr);rg.addColorStop(0,p[(i%3)+1]+"cc");rg.addColorStop(1,p[(i%3)+1]+"00");x.fillStyle=rg;x.fillRect(0,0,540,960)}
+ x.globalCompositeOperation="source-over";
+ if(style==="sunset"){x.fillStyle=p[1];x.beginPath();x.arc(270,560,110,0,7);x.fill();x.fillStyle=p[3]+"ee";x.fillRect(0,600,540,360)}
+ if(style==="forest"){for(let i=0;i<9;i++){const bx=R()*540,bh=200+R()*300;x.fillStyle=i%2?p[0]:p[1];x.beginPath();x.moveTo(bx,960-bh);x.lineTo(bx-70,960);x.lineTo(bx+70,960);x.fill()}}
+ if(style==="pastel")for(let i=0;i<14;i++){x.fillStyle=p[i%4]+"aa";x.beginPath();x.arc(R()*540,R()*960,20+R()*70,0,7);x.fill()}
+ if(style==="neon"){x.strokeStyle=p[2];x.lineWidth=3;x.shadowColor=p[2];x.shadowBlur=20;for(let i=0;i<12;i++){x.beginPath();x.moveTo(0,700+i*24);x.lineTo(540,700+i*24);x.stroke()}x.shadowBlur=0}
+ const img=new Image();img.src=c.toDataURL("image/jpeg",.9);return img;
+}
+function aiClip(prompt,style,start,dur=3){const img=genImage(prompt||"נובה",style);bin.push({kind:"image",img,url:img.src,name:"AI: "+(prompt||style)});renderBin();return addClip({track:"v",kind:"image",img,label:"✨ "+(prompt||style),start,dur})}
+$("#aiGen").addEventListener("click",()=>{const p=$("#aiPrompt").value.trim(),s=$("#aiStyle").value;aiClip(p,s);const c=SC.ai_images;if(c){goTo(c,$("#tr-v"));setTimeout(()=>{click(c);say(c,"תמונה חדשה בציר הזמן ✨")},1100)}});
+$("#aiAsk").addEventListener("click",()=>askClaude(`תן לי 5 רעיונות לתמונות AI לסרטון קצר${$("#aiPrompt").value?" בנושא: "+$("#aiPrompt").value:""}, כולל פרומפט באנגלית לכל תמונה.`));
+
+/* music generator */
+function wav(buf){const ch=buf.numberOfChannels,len=buf.length*ch*2+44,b=new DataView(new ArrayBuffer(len));let o=0;const s=v=>{for(const c of v)b.setUint8(o++,c.charCodeAt(0))},u32=v=>{b.setUint32(o,v,true);o+=4},u16=v=>{b.setUint16(o,v,true);o+=2};
+ s("RIFF");u32(len-8);s("WAVEfmt ");u32(16);u16(1);u16(ch);u32(buf.sampleRate);u32(buf.sampleRate*ch*2);u16(ch*2);u16(16);s("data");u32(len-44);
+ const data=[];for(let c=0;c<ch;c++)data.push(buf.getChannelData(c));for(let i=0;i<buf.length;i++)for(let c=0;c<ch;c++){const v=Math.max(-1,Math.min(1,data[c][i]));b.setInt16(o,v<0?v*32768:v*32767,true);o+=2}
+ return new Blob([b],{type:"audio/wav"})}
+async function genMusic(){
+ const dur=Math.ceil(total()),sr=22050,ac=new OfflineAudioContext(2,sr*dur,sr),bpm=96,beat=60/bpm;
+ const chords=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],hz=n=>440*Math.pow(2,(n-69)/12),master=ac.createGain();master.gain.value=.5;master.connect(ac.destination);
+ for(let bar=0;bar*beat*4<dur;bar++){const t0=bar*beat*4;for(const n of chords[bar%4]){const o=ac.createOscillator(),gg=ac.createGain();o.type="triangle";o.frequency.value=hz(n);gg.gain.setValueAtTime(0,t0);gg.gain.linearRampToValueAtTime(.08,t0+.3);gg.gain.linearRampToValueAtTime(0,t0+beat*4);o.connect(gg).connect(master);o.start(t0);o.stop(t0+beat*4)}
+  for(let k=0;k<4;k++){const tk=t0+k*beat;if(tk>=dur)break;const o=ac.createOscillator(),gg=ac.createGain();o.frequency.setValueAtTime(140,tk);o.frequency.exponentialRampToValueAtTime(45,tk+.15);gg.gain.setValueAtTime(.5,tk);gg.gain.exponentialRampToValueAtTime(.001,tk+.2);o.connect(gg).connect(master);o.start(tk);o.stop(tk+.22)}
+  const bn=chords[bar%4][0]-12;for(let k=0;k<8;k++){const tk=t0+k*beat/2;if(tk>=dur)break;const o=ac.createOscillator(),gg=ac.createGain();o.type="sine";o.frequency.value=hz(k%4===3?bn+7:bn);gg.gain.setValueAtTime(.12,tk);gg.gain.exponentialRampToValueAtTime(.001,tk+beat/2);o.connect(gg).connect(master);o.start(tk);o.stop(tk+beat/2)}}
+ const buf=await ac.startRendering(),a=document.createElement("audio");a.src=URL.createObjectURL(wav(buf));a.preload="auto";
+ clips=clips.filter(c=>!(c.track==="a"&&c.gen));return addClip({track:"a",kind:"audio",el:a,gen:true,label:"🎵 מוזיקת רקע של רון",start:0,dur,vol:.7});
+}
+$("#genMusic").addEventListener("click",async()=>{await genMusic();const c=SC.music;if(c){goTo(c,$("#tr-a"));setTimeout(()=>{click(c);say(c,"הוספתי מוזיקה 🎵")},1100)}});
+
+/* studio crew cursors */
+const slayer=$("#slayer"),SC={};
+const SZ={video:"#cv",writer:"#bt-text",ai_images:"#bt-ai",music:"#bt-audio",subtitles:"#tr-t"};
+for(const k in SZ)SC[k]=makeCursor(k,slayer);
+function homeStudio(instant){if(cur!=="studio")return;for(const k in SC)if(!SC[k].busy){const el=$(SZ[k]);goTo(SC[k],el&&el.getBoundingClientRect().width?el:$("#cv"),instant)}}
+setInterval(()=>{if(cur==="studio"&&!crewBusy)homeStudio(false)},3200);
+let crewBusy=false;
+async function step(k,target,text,fn){const c=SC[k];c.busy=true;goTo(c,$(target));await sleep(1000);click(c);say(c,text,2600);if(fn)await fn();await sleep(700);c.busy=false}
+async function crewEdit(script,title){
+ if(crewBusy)return;crewBusy=true;show("studio");await sleep(300);
+ const lines=String(script||$("#crewScript").value).split("\n").map(s=>s.trim()).filter(Boolean);
+ const L=lines.length?lines.slice(0,10):["ברוכים הבאים לעסק שלנו","שירות מהיר ואיכותי","הזמינו עוד היום"];
+ const ttl=title||$("#crewTitle").value.trim()||L[0];
+ toggle(false);clips.forEach(c=>c.el&&c.el.pause&&c.el.pause());clips=[];sel=null;t=0;renderTl();draw();
+ const styles=["sunset","neon","space","pastel","forest"];
+ await step("video","#cv","בונה סרטון של "+L.length+" סצנות 🎬");
+ for(let i=0;i<L.length;i++){openBin("ai");await step("ai_images","#aiGen",`תמונה ${i+1}: ${L[i]}`,async()=>{aiClip(L[i],styles[i%5],i*3,3)})}
+ openBin("text");await step("writer","#bt-text","כותרת: "+ttl,async()=>{addClip({track:"t",...TXT.title,text:ttl,label:ttl,start:0,dur:2.6})});
+ for(let i=0;i<L.length;i++)await step("subtitles","#tr-t","כתובית: "+L[i],async()=>{addClip({track:"t",...TXT.sub,text:L[i],label:L[i],start:i*3+.2,dur:2.6})});
+ openBin("audio");await step("music","#genMusic","מוזיקת רקע באורך הסרטון 🎵",genMusic);
+ await step("video","#playBtn","מוכן! מנגן מההתחלה ▶",async()=>{seek(0);toggle(true)});
+ openBin("media");crewBusy=false;
+ if(OC.video)logLine("video","סיים לערוך סרטון: "+ttl,true);
+}
+$("#crewGo").addEventListener("click",()=>crewEdit());
+$("#binToggle").addEventListener("click",()=>$("#sgrid").classList.toggle("showbin"));
+const mq=matchMedia("(max-width:900px)");const mqf=()=>{$("#binToggle").style.display=mq.matches?"":"none"};mq.addEventListener("change",mqf);mqf();
+
+/* export */
+let rec=null,chunks=[],actx=null,adest=null;
+$("#exportBtn").addEventListener("click",()=>{
+ if(rec){stopRec();return}
+ if(!clips.length){toast("אין עדיין מה לייצא");return}
+ if(!cv.captureStream||!window.MediaRecorder){toast("הדפדפן לא תומך בייצוא");return}
+ try{actx=actx||new AudioContext();adest=adest||actx.createMediaStreamDestination();
+  for(const c of clips)if(c.el&&!c.el._src){c.el._src=actx.createMediaElementSource(c.el);c.el._src.connect(adest);c.el._src.connect(actx.destination)}}catch(e){}
+ const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...(adest?adest.stream.getAudioTracks():[])]);
+ const type=["video/webm;codecs=vp9,opus","video/webm","video/mp4"].find(x=>MediaRecorder.isTypeSupported(x))||"";
+ rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:6e6}:{});chunks=[];
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{const blob=new Blob(chunks,{type:rec.mimeType||"video/webm"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nova-video."+(/mp4/.test(blob.type)?"mp4":"webm");document.body.appendChild(a);a.click();a.remove();rec=null;$("#exportBtn").textContent="⬇ ייצא סרטון";toast("הסרטון מוכן ✓ אם ההורדה לא התחילה, פתח את NOVA בדפדפן")};
+ seek(0);rec.start(200);$("#exportBtn").textContent="⏹ עצור הקלטה";toast("מייצא… הסרטון מתנגן עד הסוף");toggle(true);
+});
+function stopRec(){if(rec&&rec.state!=="inactive")rec.stop();toggle(false)}
+
+renderTl();draw();renderBin();renderDash();
+}
+</script>
+</body>
+</html>

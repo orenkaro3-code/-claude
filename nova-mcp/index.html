@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA · המשרד שלך בתוך קלוד</title>
+<meta name="description" content="NOVA הוא MCP לקלוד: משרד AI עם 12 עובדים, סטודיו וידאו בסגנון CapCut, חיבור ל-Gmail, יומן, Docs ו-Sheets, ובדיקת SEO. מתקינים בדקה.">
+<meta property="og:title" content="NOVA · המשרד שלך בתוך קלוד">
+<meta property="og:description" content="12 עובדי AI, סטודיו וידאו, חיבורים לגוגל ו-SEO. בתוך הצ'אט של קלוד.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Heebo:wght@200;300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bold, cosmic, a little cheeky — an agency that lives in space
+   IDEA: NOVA is a planet with its own gravity; the workers orbit it, then spiral past on a helix
+   PICTURE: canvas planet with a tilted asteroid belt, then a 3D helix of worker cards, then falling feature badges
+   COLOUR and TYPE: space black #050507 + cream #f7f3ee, flat red-orange field #f2400c; Karantina condensed display, Heebo 200/300 body, Plex Mono labels
+   LAYOUT: full-bleed bands in scroll order: hero, helix pin, badges, features carousel, install, footer */
+:root{color-scheme:dark;--sp:#050507;--cr:#f7f3ee;--or:#f2400c;--mu:#8a8890;--line:#222229}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--sp);color:var(--cr);font:300 17px/1.6 Heebo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;opacity:.6}
+.disp{font-family:Karantina,Heebo,sans-serif;font-weight:700;line-height:.86;margin:0}
+.nav{position:fixed;inset-inline:0;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px max(4vw,16px);mix-blend-mode:difference}
+.nav b{font:700 28px Karantina,sans-serif;letter-spacing:.04em}
+.nav .links{display:flex;gap:22px;font-family:'IBM Plex Mono',monospace;font-size:13px}
+.nav .links a{text-decoration:none}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--cr);color:#0b0b0d;border:0;border-radius:999px;padding:12px 22px;font-weight:600;text-decoration:none;min-height:46px;transition:transform .2s}
+.cta:hover{transform:translateY(-2px)}
+.cta.o{background:none;color:var(--cr);border:1px solid #ffffff44}
+/* hero */
+.hero{position:relative;height:min(100svh,920px);min-height:600px;overflow:hidden}
+#planet{position:absolute;inset:0;width:100%;height:100%}
+.hcopy{position:absolute;bottom:0;inset-inline-start:0;padding:clamp(20px,5vw,64px);max-width:900px;pointer-events:none}
+.hcopy h1{font-size:clamp(60px,10vw,170px);white-space:nowrap}
+.hcopy p{max-width:36ch;font-size:clamp(17px,1.6vw,21px);margin:18px 0 24px}
+.hcopy .btns{display:flex;gap:10px;flex-wrap:wrap;pointer-events:auto}
+.ch{display:inline-block;animation:rise .8s cubic-bezier(.2,.75,.2,1) both}
+@keyframes rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:none;opacity:1}}
+.fade{animation:fade .8s ease-out .9s both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+/* helix */
+.helix{position:relative;height:420vh;background:var(--or);color:var(--cr)}
+.hstage{position:sticky;top:0;height:100svh;overflow:hidden;perspective:1200px}
+.hl{position:absolute;inset-inline:0;font-size:clamp(80px,17vw,260px);white-space:nowrap;text-align:center;will-change:transform;z-index:1}
+.hl1{top:22%}.hl2{top:48%}
+.hcount{position:absolute;bottom:28px;inset-inline-start:max(4vw,16px)}
+.hbio{position:absolute;bottom:24px;inset-inline-end:max(4vw,16px);max-width:30ch;font-weight:400;font-size:clamp(15px,1.3vw,18px);text-align:start}
+.group{position:absolute;left:50%;top:50%;transform-style:preserve-3d;z-index:2}
+.screw{transform-style:preserve-3d}
+.wc{position:absolute;width:clamp(170px,17vw,240px);height:clamp(110px,11vw,155px);margin:calc(clamp(110px,11vw,155px)/-2) 0 0 calc(clamp(170px,17vw,240px)/-2);border-radius:14px;background:#0d0d10;border:1px solid #ffffff1f;padding:14px;display:flex;flex-direction:column;justify-content:space-between;backface-visibility:hidden;box-shadow:0 20px 40px #0006}
+.wc svg{width:22px;height:26px;color:var(--c)}
+.wc b{font:700 34px/1 Karantina,sans-serif;color:var(--c)}
+.wc span{font-size:14px;color:#d8d6d0}
+/* badges */
+.bsec{position:relative;padding:0 0 clamp(40px,6vw,90px)}
+.zone{position:relative;height:440px;overflow:hidden}
+.badge{position:absolute;left:0;top:0;height:40px;display:flex;align-items:center;padding:0 16px;border-radius:12px;border:1px solid #444;font-weight:400;font-size:17px;white-space:nowrap;user-select:none;cursor:grab;touch-action:none;visibility:hidden;will-change:transform}
+.hint{position:absolute;top:24px;left:50%;transform:translateX(-50%);background:#161616e6;border:1px solid #2a2a2a;border-radius:999px;padding:6px 14px;font-size:14px;opacity:0;transition:.5s;pointer-events:none}
+.hint.on{opacity:1}
+.bgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,6vw,90px);padding:0 max(5vw,16px);max-width:1280px;margin:0 auto}
+.who{display:flex;gap:18px;align-items:center}
+.ava{width:64px;height:80px;border-radius:20px;background:radial-gradient(circle at 40% 35%,#fff,#bdb7ac 55%,#3a3833);position:relative;overflow:hidden;flex:none}
+.ava::after{content:"";position:absolute;inset:34% -20%;border:2px solid var(--or);border-radius:50%;transform:rotate(-25deg)}
+.who h2{margin:0;font:700 44px/1 Karantina,sans-serif}
+.who p{margin:4px 0 0;color:var(--mu)}
+.big{font-size:clamp(24px,3vw,40px);line-height:1.15;font-weight:400;color:var(--mu);margin:0;text-wrap:balance}
+.big b{color:var(--cr);font-weight:600}
+/* features carousel */
+.feat{padding:clamp(40px,6vw,90px) 0;border-top:1px solid var(--line)}
+.fhead{display:flex;align-items:end;justify-content:space-between;gap:20px;padding:0 max(5vw,16px);max-width:1280px;margin:0 auto 26px}
+.fhead h2{font-size:clamp(56px,8vw,110px)}
+.track{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(5vw,16px);scroll-padding:0 max(5vw,16px);scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.card{flex:none;width:min(420px,82vw);scroll-snap-align:start;display:flex;flex-direction:column;gap:14px;transition:opacity .4s}
+.cov{aspect-ratio:16/11;border-radius:20px;overflow:hidden;position:relative;background:#121216}
+.cov svg{position:absolute;inset:0;width:100%;height:100%}
+.card h3{margin:0;font-size:24px;font-weight:600;line-height:1.2}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{background:#1e1e24;color:#a8a6b0;border-radius:999px;padding:2px 10px;font-size:14px}
+.card p{margin:0;color:#b8b6be;font-size:16px}
+.ctrls{display:flex;align-items:center;gap:14px;padding:22px max(5vw,16px) 0;max-width:1280px;margin:0 auto}
+.arr{width:46px;height:46px;border-radius:50%;border:1px solid #2a2a2a;background:#121212;display:grid;place-items:center}
+.arr:disabled{opacity:.3}
+.dots{display:flex;gap:6px;flex:1;justify-content:center}
+.dots button{width:8px;height:6px;border-radius:3px;border:0;background:#3a3a3a;padding:0;transition:width .35s}
+.dots button.on{width:26px;background:var(--cr)}
+/* install */
+.inst{background:var(--cr);color:#0b0b0d;padding:clamp(48px,7vw,110px) max(5vw,16px)}
+.inst .in{max-width:1180px;margin:0 auto}
+.inst h2{font-size:clamp(64px,10vw,150px)}
+.inst>.in>p{font-size:20px;max-width:46ch;margin:16px 0 34px;font-weight:400}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.step{background:#fff;border:1px solid #e4e0d8;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.step h3{margin:0;font-size:22px;font-weight:600}
+.step ol{margin:0;padding-inline-start:1.2em;font-weight:400}
+.code{display:flex;align-items:center;gap:8px;background:#0b0b0d;color:#f7f3ee;border-radius:12px;padding:10px 12px;direction:ltr}
+.code code{flex:1;font:13px 'IBM Plex Mono',monospace;overflow-wrap:anywhere}
+.code button{border:1px solid #ffffff33;background:none;border-radius:8px;padding:4px 10px;font-size:13px;flex:none}
+.step .mono{opacity:.55;color:#0b0b0d}
+footer{padding:28px max(5vw,16px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--mu);font-size:14px}
+@media(max-width:820px){.hcopy h1{white-space:normal;font-size:clamp(48px,15vw,96px)}.nav .links{display:none}.bgrid{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.hbio{display:none}.zone{height:380px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="nav"><b>NOVA</b><nav class="links"><a href="#team">הצוות</a><a href="#features">פיצ'רים</a><a href="#install">התקנה</a><a href="app.html">הדגמה</a></nav><a class="cta" href="#install">התקן בקלוד</a></header>
+
+<section class="hero">
+ <canvas id="planet" aria-hidden="true"></canvas>
+ <div class="hcopy">
+  <div class="mono fade" style="animation-delay:.1s">NOVA · MCP לקלוד · משרד AI לבעלי עסקים</div>
+  <h1 class="disp" id="h1" data-text="המשרד שלך|עם כוח משיכה."></h1>
+  <p class="fade">12 עובדי AI, סטודיו וידאו בסגנון CapCut, חיבור ל-Gmail, ליומן, ל-Docs ול-Sheets, ובדיקת SEO. הכול נפתח בתוך הצ'אט של קלוד.</p>
+  <div class="btns fade"><a class="cta" href="#install">התקן עכשיו, חינם</a><a class="cta o" href="app.html">פתח הדגמה ↗</a></div>
+ </div>
+</section>
+
+<section class="helix" id="team">
+ <div class="hstage" id="hstage">
+  <div class="hl hl1 disp" id="hl1">12 עובדים.</div>
+  <div class="hl hl2 disp" id="hl2">אפס משכורות.</div>
+  <div class="group" id="group"><div class="screw" id="screw"></div></div>
+  <div class="hcount mono" style="opacity:.8">( 12 עובדים · כל אחד עם עכבר משלו )</div>
+  <p class="hbio">כל עובד ב-NOVA הוא עכבר על המסך עם שם ותפקיד. אחד כותב, אחת מייצרת תמונות, אחד עורך וידאו, ואתה רואה בדיוק מי עושה מה.</p>
+ </div>
+</section>
+
+<section class="bsec">
+ <div class="zone" id="zone"><div class="hint" id="hint">✋ תפוס תגית וזרוק אותה</div></div>
+ <div class="bgrid">
+  <div class="who"><div class="ava" aria-hidden="true"></div><div><h2>NOVA</h2><p>משרד AI · עובד בתוך קלוד</p></div></div>
+  <p class="big">NOVA מחבר את <b>Gmail, Google Calendar, Drive, Docs ו-Sheets</b> שכבר מחוברים לקלוד שלך, ונותן לצוות של 12 עובדים לעבוד עליהם: <b>מיילים, פגישות, הצעות מחיר, סרטונים ו-SEO,</b> מהשיחה אחת.</p>
+ </div>
+</section>
+
+<section class="feat" id="features">
+ <div class="fhead"><h2 class="disp">מה יש בפנים</h2><span class="mono">04 מסכים</span></div>
+ <div class="track" id="track" tabindex="0" aria-label="פיצ'רים"></div>
+ <div class="ctrls"><button class="arr" id="prev" aria-label="הקודם">→</button><div class="dots" id="dots"></div><button class="arr" id="next" aria-label="הבא">←</button></div>
+</section>
+
+<section class="inst" id="install">
+ <div class="in">
+  <h2 class="disp">מתקינים בדקה.</h2>
+  <p>NOVA הוא MCP. מוסיפים אותו פעם אחת לקלוד, ואז פשוט כותבים בצ'אט "פתח את NOVA".</p>
+  <div class="steps">
+   <div class="step"><span class="mono">01 · CLAUDE.AI</span><h3>בצ'אט של קלוד</h3>
+    <ol><li>הגדרות ← Connectors (מחברים)</li><li>Add custom connector</li><li>מדביקים את הכתובת ולוחצים Add</li><li>כותבים בצ'אט: "פתח את NOVA"</li></ol>
+    <div class="code"><code id="url1"></code><button data-copy="url1">העתק</button></div></div>
+   <div class="step"><span class="mono">02 · CLAUDE CODE</span><h3>בטרמינל</h3>
+    <ol><li>מריצים את הפקודה</li><li>פותחים את Claude Code</li><li>מבקשים: "תפתח את NOVA"</li></ol>
+    <div class="code"><code id="cmd1"></code><button data-copy="cmd1">העתק</button></div>
+    <span class="mono">+ Skill של SEO בגיטהאב: skills/nova-seo</span></div>
+  </div>
+ </div>
+</section>
+<footer><span>NOVA · נבנה על ידי אורן קארו</span><a href="https://github.com/orenkaro3-code/-claude/tree/main/nova-mcp">קוד פתוח בגיטהאב ↗</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const AG=[["מאיה","מנהלת פרויקט","#ff6a3d"],["נועם","כותב טקסטים","#ffd166"],["ליה","תמונות AI","#c77dff"],["איתי","עורך וידאו","#4cc9f0"],["רון","מוזיקה וסאונד","#80ed99"],["טל","כתוביות","#f4a261"],["דנה","מיילים","#ef476f"],["יואב","יומן ופגישות","#06d6a0"],["שירה","מסמכים","#5aa9ff"],["עומר","וואטסאפ","#25d366"],["נוי","רשתות חברתיות","#ff70a6"],["גיא","SEO וגוגל","#b5e550"]];
+const ARROW='<svg viewBox="0 0 20 24"><path d="M2 2v18l5-5 4 8 3-1.4-4-7.8h7z" fill="currentColor" stroke="#0b0b0e" stroke-width="1.4"/></svg>';
+
+/* headline letters */
+const h1=$("#h1");let d=.15;
+h1.innerHTML=h1.dataset.text.split("|").map(line=>`<span style="display:block">${[...line].map(c=>{d+=.04;return c===" "?'<span class="ch" style="width:.18em"></span>':`<span class="ch" style="animation-delay:${d.toFixed(2)}s">${c}</span>`}).join("")}</span>`).join("");
+
+/* planet with asteroid belt */
+{
+ const cv=$("#planet"),g=cv.getContext("2d");let W,H,dpr,rocks=[],stars=[],mx=0,my=0,tilt=-.32;
+ function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  const R=Math.min(W,H)*.2;stars=Array.from({length:Math.round(W*H/2600)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1+.2,a:Math.random()}));
+  rocks=Array.from({length:W<700?500:1100},()=>{const rr=R*(1.55+Math.random()*.75+(Math.random()<.15?Math.random()*.5:0));return{a:Math.random()*Math.PI*2,r:rr,s:(.0009+Math.random()*.0006)*(R*1.8/rr),z:(Math.random()-.5)*R*.12,sz:Math.random()<.06?1.6+Math.random()*1.8:.5+Math.random()*1,b:.35+Math.random()*.65}})}
+ addEventListener("resize",size);size();
+ addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ function frame(){
+  const cx=W*(W<700?.5:.3)+mx*18,cy=H*(W<700?.3:.42)+my*12,R=Math.min(W,H)*(W<700?.17:.2);
+  g.clearRect(0,0,W,H);
+  for(const s of stars){g.globalAlpha=.25+.5*Math.abs(Math.sin(s.a+=.004));g.fillStyle="#fff";g.fillRect(s.x,s.y,s.r,s.r)}
+  g.globalAlpha=1;
+  const glow=g.createRadialGradient(cx,cy,R*.8,cx,cy,R*2.6);glow.addColorStop(0,"rgba(242,64,12,.18)");glow.addColorStop(1,"rgba(242,64,12,0)");g.fillStyle=glow;g.fillRect(0,0,W,H);
+  const ct=Math.cos(tilt),st=Math.sin(tilt),flat=.28+my*.04,back=[],front=[];
+  for(const k of rocks){if(!reduce)k.a+=k.s;const x=Math.cos(k.a)*k.r,yy=Math.sin(k.a)*k.r*flat+k.z,px=cx+x*ct-yy*st,py=cy+x*st+yy*ct;(Math.sin(k.a)<0?back:front).push([px,py,k])}
+  const dot=([x,y,k])=>{g.globalAlpha=k.b*(Math.sin(k.a)<0?.55:1);g.fillStyle=k.sz>1.5?"#f7f3ee":"#c9c3b8";g.beginPath();g.arc(x,y,k.sz,0,7);g.fill()};
+  back.forEach(dot);g.globalAlpha=1;
+  const pg=g.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);pg.addColorStop(0,"#fffaf2");pg.addColorStop(.45,"#cfc6b8");pg.addColorStop(.85,"#4a4640");pg.addColorStop(1,"#1a1917");
+  g.fillStyle=pg;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+  g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();g.globalAlpha=.12;g.strokeStyle="#000";g.lineWidth=R*.08;
+  for(let i=-3;i<=3;i++){g.beginPath();g.ellipse(cx,cy+i*R*.26,R*1.1,R*.08,tilt*.5,0,7);g.stroke()}g.restore();g.globalAlpha=1;
+  front.forEach(dot);g.globalAlpha=1;
+  if(!reduce)requestAnimationFrame(frame);
+ }
+ frame();
+}
+
+/* helix of worker cards */
+{
+ const screw=$("#screw"),group=$("#group"),sec=$(".helix"),l1=$("#hl1"),l2=$("#hl2"),n=AG.length*2,per=7;
+ screw.innerHTML=Array.from({length:n},(_,i)=>{const a=AG[i%AG.length];return`<div class="wc" style="--c:${a[2]}">${ARROW}<div><b>${a[0]}</b><br><span>${a[1]}</span></div></div>`}).join("");
+ const cards=[...screw.children];let cur=0;
+ function lay(){const w=cards[0].offsetWidth,R=w*per/(2*Math.PI)*1.08,pitch=cards[0].offsetHeight*1.35;
+  cards.forEach((c,i)=>{const a=i*2*Math.PI/per;c.style.transform=`rotateY(${a}rad) translateZ(${R}px) translateY(${-pitch*i/per}px)`});return{R,pitch}}
+ let L=lay();addEventListener("resize",()=>L=lay());
+ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,seg=(p,a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)));
+ function tick(){
+  const r=sec.getBoundingClientRect(),run=r.height-innerHeight,goal=run>0?Math.max(0,Math.min(1,-r.top/run)):0;
+  cur+=(goal-cur)*(reduce?1:.09);
+  const sp=ease(seg(cur,.05,.4)),W=innerWidth;
+  l1.style.transform=`translateX(${-sp*W}px)`;l2.style.transform=`translateX(${sp*W}px)`;
+  const t=seg(cur,0,.95),span=L.pitch*n/per,reach=innerHeight/2+span/2+200,rise=reach-t*2*reach,spin=-.8*Math.PI+t*2.4*Math.PI;
+  group.style.transform=`translate3d(0,${rise}px,${-L.R}px) rotateZ(-14deg) rotateX(-8deg)`;
+  screw.style.transform=`rotateY(${spin}rad) translateY(${span/2+L.pitch*spin/(2*Math.PI)}px)`;
+  requestAnimationFrame(tick);
+ }
+ tick();
+}
+
+/* falling badges */
+{
+ const zone=$("#zone"),hint=$("#hint");
+ const B=[["GMAIL","#ef476f","#ef476f","#fff"],["יומן גוגל"],["DOCS","#5aa9ff","#5aa9ff","#fff"],["SHEETS"],["סטודיו וידאו","#f2400c","#f2400c","#fff"],["כתוביות"],["תמונות AI","#c77dff","#c77dff","#fff"],["מוזיקה"],["SEO","#d5ff00","#566700","#374200"],["וואטסאפ"],["אינסטגרם","#ff70a6","#ff70a6","#fff"],["הצעות מחיר"],["פגישות"],["12 עובדים","#3c2cff","#3c2cff","#fff"],["CLAUDE","#f7f3ee","#f7f3ee","#0b0b0d"],["MCP"],["דוחות"],["לקוחות","#63d990","#136231","#073318"],["טיקטוק"],["רילס"],["אוטומציה"],["חינם","#ff531f","#ff531f","#fff"]].sort(()=>Math.random()-.5);
+ const els=B.map(([t,bg,bd,c])=>{const e=document.createElement("div");e.className="badge";e.textContent=t;if(bg){e.style.background=bg;e.style.borderColor=bd;e.style.color=c}zone.appendChild(e);return e});
+ if(!window.Matter){zone.style.cssText+=";display:flex;flex-wrap:wrap;align-content:flex-end;gap:8px;padding:20px";els.forEach(e=>{e.style.position="static";e.style.visibility="visible"})}
+ else{
+  const{Engine,Bodies,Body,Composite,Constraint,Sleeping}=Matter;let started=false;
+  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!started){started=true;run()}},{threshold:.3});io.observe(zone);
+  function run(){
+   const W=zone.clientWidth,H=zone.clientHeight,T=200,eng=Engine.create({enableSleeping:true,positionIterations:20,velocityIterations:14});eng.gravity.y=2;
+   Composite.add(eng.world,[Bodies.rectangle(W/2,H+T/2-2,W*3,T,{isStatic:true,friction:1}),Bodies.rectangle(-T/2,H/2-600,T,H+1600,{isStatic:true}),Bodies.rectangle(W+T/2,H/2-600,T,H+1600,{isStatic:true})]);
+   const bodies=els.map(el=>{const w=el.offsetWidth,h=el.offsetHeight,b=Bodies.rectangle(w/2+4+Math.random()*Math.max(1,W-w-8),-60,w,h,{chamfer:{radius:12},restitution:.05,friction:.9,frictionStatic:1.3,frictionAir:.012,density:.006});b.el=el;b.w=w;b.h=h;return b});
+   let drag=null,raf=0,running=false,last=0,acc=0,spawned=0;
+   const render=()=>{for(const b of bodies)b.el.style.transform=`translate(${(b.position.x-b.w/2).toFixed(1)}px,${(b.position.y-b.h/2).toFixed(1)}px) rotate(${b.angle.toFixed(3)}rad)`};
+   const tick=ts=>{if(!last)last=ts;acc+=Math.min(50,ts-last);last=ts;while(acc>=8.33){Engine.update(eng,8.33);acc-=8.33}render();
+    if(spawned===bodies.length&&!drag&&bodies.every(b=>b.isSleeping)){running=false;hint.classList.add("on");return}raf=requestAnimationFrame(tick)};
+   const wake=()=>{if(!running){running=true;last=0;raf=requestAnimationFrame(tick)}};
+   const local=e=>{const r=zone.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+   bodies.forEach((b,i)=>{
+    const el=b.el;
+    el.addEventListener("pointerdown",e=>{e.preventDefault();hint.classList.remove("on");el.setPointerCapture(e.pointerId);const p=local(e),dx=p.x-b.position.x,dy=p.y-b.position.y,c=Math.cos(-b.angle),s=Math.sin(-b.angle);
+     drag=Constraint.create({pointA:p,bodyB:b,pointB:{x:dx*c-dy*s,y:dx*s+dy*c},stiffness:.12,damping:.08,length:0});Composite.add(eng.world,drag);Sleeping.set(b,false);wake()});
+    el.addEventListener("pointermove",e=>{if(drag&&drag.bodyB===b){drag.pointA=local(e);Sleeping.set(b,false)}});
+    const end=()=>{if(drag&&drag.bodyB===b){Composite.remove(eng.world,drag);drag=null;bodies.forEach(x=>Sleeping.set(x,false));wake()}};
+    el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+    const drop=()=>{Body.setPosition(b,{x:b.position.x,y:-50-Math.random()*120});Body.setAngle(b,(Math.random()-.5)*1.4);Composite.add(eng.world,b);Body.setVelocity(b,{x:(Math.random()-.5)*2.4,y:3+Math.random()*3});el.style.visibility="visible";spawned++;wake()};
+    reduce?drop():setTimeout(drop,200+i*60);
+   });
+   if(reduce){for(let i=0;i<1500;i++)Engine.update(eng,8.33);render()}
+  }
+ }
+}
+
+/* features carousel */
+{
+ const F=[
+  {t:"משרד עם 12 עובדים שרואים אותם עובדים",tags:["עכברים חיים","יומן פעילות"],d:"כל עובד הוא עכבר עם שם ותפקיד. נותנים משימה, ורואים מי הולך ל-Gmail, מי ליומן ומי לסטודיו.",art:"office"},
+  {t:"סטודיו וידאו בסגנון CapCut",tags:["ציר זמן","כתוביות","מוזיקה","ייצוא"],d:"מעלים סרטונים ותמונות, מוסיפים טקסט ומוזיקה, ולוחצים 'תן לצוות לערוך'. העכברים עורכים בשבילך.",art:"studio"},
+  {t:"מחובר לגוגל דרך קלוד",tags:["Gmail","Calendar","Docs","Sheets"],d:"משתמש בחיבורים שכבר יש לך בקלוד. אין עוד סיסמה, ואין עוד אפליקציה להתקין.",art:"conn"},
+  {t:"בדיקת SEO אמיתית + Skill",tags:["ציון 0–100","15 בדיקות"],d:"גיא סורק את האתר, נותן ציון ורשימת תיקונים, וה-Skill של nova-seo כותב לך כותרות ותיאורים מוכנים.",art:"seo"}
+ ];
+ const ART={
+  office:`<svg viewBox="0 0 400 275"><rect width="400" height="275" fill="#0d0d12"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${20+(i%4)*92}" y="${30+Math.floor(i/4)*120}" width="80" height="100" rx="12" fill="#17171e" stroke="#2a2a33"/>`).join("")}${AG.slice(0,6).map((a,i)=>`<g transform="translate(${50+i*55},${70+(i%2)*110})"><path d="M0 0v18l5-5 4 8 3-1.4-4-7.8h7z" fill="${a[2]}"/><rect x="10" y="20" width="58" height="16" rx="6" fill="${a[2]}"/></g>`).join("")}</svg>`,
+  studio:`<svg viewBox="0 0 400 275"><rect width="400" height="275" fill="#0d0d12"/><rect x="160" y="18" width="80" height="140" rx="10" fill="url(#sg)"/><defs><linearGradient id="sg" x2="0" y2="1"><stop offset="0" stop-color="#ff7b54"/><stop offset="1" stop-color="#2d1b3d"/></linearGradient></defs><rect x="168" y="120" width="64" height="12" rx="4" fill="#0009"/><rect x="20" y="180" width="360" height="1" fill="#333"/>${[["#1f4d6b",20,120],["#1f4d6b",145,110],["#6b4b1f",40,90],["#6b4b1f",170,120],["#1f6b45",20,300]].map(([c,x,w],i)=>`<rect x="${x}" y="${190+Math.floor(i/2)*26}" width="${w}" height="20" rx="5" fill="${c}"/>`).join("")}<rect x="198" y="182" width="2" height="88" fill="#ff6a3d"/></svg>`,
+  conn:`<svg viewBox="0 0 400 275"><rect width="400" height="275" fill="#0d0d12"/><circle cx="200" cy="138" r="34" fill="#f7f3ee"/><ellipse cx="200" cy="138" rx="56" ry="18" fill="none" stroke="#f2400c" stroke-width="3" transform="rotate(-25 200 138)"/>${[["#ef476f",70,60],["#06d6a0",330,60],["#5aa9ff",60,215],["#3ddc97",340,215],["#ffc857",200,30],["#25d366",200,250]].map(([c,x,y])=>`<line x1="200" y1="138" x2="${x}" y2="${y}" stroke="${c}" stroke-opacity=".5" stroke-dasharray="4 5"/><circle cx="${x}" cy="${y}" r="16" fill="${c}"/>`).join("")}</svg>`,
+  seo:`<svg viewBox="0 0 400 275"><rect width="400" height="275" fill="#0d0d12"/><circle cx="120" cy="138" r="70" fill="none" stroke="#22222c" stroke-width="16"/><circle cx="120" cy="138" r="70" fill="none" stroke="#3ddc97" stroke-width="16" stroke-linecap="round" stroke-dasharray="370 440" transform="rotate(-90 120 138)"/><text x="120" y="152" text-anchor="middle" fill="#f7f3ee" font-size="44" font-family="Karantina" font-weight="700">84</text>${[0,1,2,3,4].map(i=>`<circle cx="230" cy="${70+i*32}" r="6" fill="${["#3ddc97","#3ddc97","#ffc857","#3ddc97","#ff5d73"][i]}"/><rect x="246" y="${64+i*32}" width="${110-i*12}" height="12" rx="6" fill="#26262f"/>`).join("")}</svg>`
+ };
+ const track=$("#track"),dots=$("#dots");
+ track.innerHTML=F.map(f=>`<article class="card"><div class="cov">${ART[f.art]}</div><h3>${f.t}</h3><div class="tags">${f.tags.map(x=>`<span>${x}</span>`).join("")}</div><p>${f.d}</p></article>`).join("");
+ dots.innerHTML=F.map((f,i)=>`<button aria-label="${i+1}"></button>`).join("");
+ const cards=[...track.children],db=[...dots.children];let idx=0;
+ const go=i=>{i=Math.max(0,Math.min(cards.length-1,i));cards[i].scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest",inline:"start"})};
+ const measure=()=>{const base=cards[0].getBoundingClientRect().right,x=track.getBoundingClientRect().right;let best=0,bd=1e9;cards.forEach((c,i)=>{const d=Math.abs(c.getBoundingClientRect().right-x+parseFloat(getComputedStyle(track).paddingRight));if(d<bd){bd=d;best=i}});idx=best;
+  db.forEach((b,i)=>b.classList.toggle("on",i===idx));cards.forEach((c,i)=>c.style.opacity=i===idx||innerWidth>900?1:.5);$("#prev").disabled=idx===0;$("#next").disabled=idx===cards.length-1};
+ track.addEventListener("scroll",()=>requestAnimationFrame(measure));measure();
+ $("#prev").addEventListener("click",()=>go(idx-1));$("#next").addEventListener("click",()=>go(idx+1));
+ db.forEach((b,i)=>b.addEventListener("click",()=>go(i)));
+ track.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(idx+1);if(e.key==="ArrowRight")go(idx-1)});
+}
+
+/* install */
+const url=location.origin+"/mcp";$("#url1").textContent=url;$("#cmd1").textContent="claude mcp add --transport http nova "+url;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;navigator.clipboard.writeText($("#"+b.dataset.copy).textContent).then(()=>{b.textContent="הועתק ✓";setTimeout(()=>b.textContent="העתק",1500)}).catch(()=>{})});
+}
+</script>
+</body>
+</html>
